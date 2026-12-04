@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vallarta GO</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Tu CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <!-- TensorFlow.js y Teachable Machine -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+</head>
+<body>
+
+    <!-- Pantalla de Carga -->
+    <div id="splash-screen" class="splash">
+        <h1 class="splash-title">VALLARTA GO</h1>
+        <p class="splash-sub">Descubre el Patrimonio</p>
+        <div class="splash-spinner"></div>
+        <p id="splash-status" class="splash-status">Cargando mapa...</p>
+        <p id="splash-error" class="splash-error hidden"></p>
+    </div>
+
+    <!-- Mapa Principal -->
+    <div id="map" class="hidden"></div>
+
+    <!-- HUD Superior -->
+    <div class="hud-top hidden" id="hud">
+        <div class="player-stats">
+            <span id="player-level">Nv. 1</span>
+            <span id="player-xp">0 XP</span>
+        </div>
+    </div>
+
+    <!-- Botones Flotantes -->
+    <button id="menu-btn" class="floating-btn top-left hidden">☰</button>
+    <button id="gps-btn" class="floating-btn bottom-right hidden">📍</button>
+
+    <!-- Menú Lateral -->
+    <div id="side-menu" class="side-menu hidden">
+        <button id="close-menu" class="close-btn">✕</button>
+        <h2>VALLARTA GO</h2>
+        <button class="menu-item" onclick="app.showCollection()">📚 Mi Colección</button>
+        <button class="menu-item" onclick="app.showCategories()">🏆 Categorías</button>
+        <button class="menu-item" onclick="app.toggleSound()">🔊 Sonido: <span id="sound-status">ON</span></button>
+        <button class="menu-item" onclick="app.resetProgress()" style="color: #ff4444;">⚠️ Reiniciar Progreso</button>
+    </div>
+
+    <!-- Modal Escáner -->
+    <div id="scanner-modal" class="modal hidden">
+        <div class="modal-content scanner-content">
+            <button id="close-scanner" class="close-btn-modal">✕</button>
+            <h3 id="scanner-target">Escaneando...</h3>
+            <div class="camera-container">
+                <div id="webcam-container"></div>
+                <div id="scan-overlay" class="scan-overlay"></div>
+            </div>
+            <p id="scanner-feedback" class="scanner-feedback">Apunta la cámara al lugar seleccionado</p>
+            <div class="confidence-bar">
+                <div id="confidence-fill" class="confidence-fill"></div>
+            </div>
+            <p id="confidence-text">Confianza: 0%</p>
+        </div>
+    </div>
+
+    <!-- Modal Descubrimiento -->
+    <div id="discovery-modal" class="modal hidden">
+        <div class="modal-content discovery-content">
+            <div class="reward-animation">🎉</div>
+            <h2 id="discovery-title">¡Lugar Descubierto!</h2>
+            <img id="discovery-img" src="" alt="Lugar" class="discovery-img">
+            <span id="discovery-category" class="badge">COMÚN</span>
+            <p id="discovery-desc" class="history-text"></p>
+            <div class="history-details">
+                <p><strong>Importancia:</strong> <span id="discovery-importance"></span></p>
+                <p><strong>Dato Curioso:</strong> <span id="discovery-fact"></span></p>
+            </div>
+            <div class="xp-reward">+<span id="xp-gained">50</span> XP</div>
+            <button id="close-discovery" class="primary-btn">¡Genial!</button>
+        </div>
+    </div>
+
+    <!-- Modal Colección -->
+    <div id="collection-modal" class="modal hidden">
+        <div class="modal-content collection-content">
+            <button id="close-collection" class="close-btn-modal">✕</button>
+            <h2>Mi Colección</h2>
+            <div id="collection-grid" class="collection-grid"></div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <!-- Tus módulos en orden -->
+    <script src="js/data.js"></script>
+    <script src="js/sounds.js"></script>
+    <script src="js/geolocation.js"></script>
+    <script src="js/camera.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
