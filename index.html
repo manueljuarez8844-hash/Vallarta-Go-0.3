@@ -53,21 +53,22 @@
 
     <!-- Modal Escáner -->
     <div id="scanner-modal" class="modal hidden">
-        <div class="modal-content scanner-content">
-            <button id="close-scanner" class="close-btn-modal">✕</button>
-            <h3 id="scanner-target">Escaneando...</h3>
-            <div class="camera-container">
-                <div id="webcam-container"></div>
-                <div id="scan-overlay" class="scan-overlay"></div>
-            </div>
-            <p id="scanner-feedback" class="scanner-feedback">Apunta la cámara al lugar seleccionado</p>
-            <div class="confidence-bar">
-                <div id="confidence-fill" class="confidence-fill"></div>
-            </div>
-            <p id="confidence-text">Confianza: 0%</p>
+    <div class="modal-content scanner-content">
+        <button id="close-scanner" class="close-btn-modal">✕</button>
+        <h3 id="scanner-target">Escaneando...</h3>
+        <div class="camera-container">
+            <div id="webcam-container"></div>
+            <div id="scan-overlay" class="scan-overlay"></div>
+        </div>
+        <p id="scanner-feedback" class="scanner-feedback">Apunta la cámara al lugar</p>
+        <div class="confidence-bar"><div id="confidence-fill" class="confidence-fill"></div></div>
+        <p id="confidence-text">Confianza: 0%</p>
+        <div class="scanner-buttons">
+            <button id="switch-cam-btn" class="primary-btn small">🔄 Cambiar cámara</button>
+            <button id="stop-cam-btn" class="primary-btn small">⏸ Detener</button>
         </div>
     </div>
-
+</div>
     <!-- Modal Descubrimiento -->
     <div id="discovery-modal" class="modal hidden">
         <div class="modal-content discovery-content">
