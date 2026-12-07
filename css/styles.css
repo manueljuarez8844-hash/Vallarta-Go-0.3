@@ -131,8 +131,8 @@ body, html { height: 100%; width: 100%; overflow: hidden; background: var(--dark
 /* Marcadores Personalizados Leaflet */
 .custom-marker {
     background: var(--primary); border: 3px solid white; border-radius: 50%;
-    width: 30px; height: 30px; display: flex; justify-content: center; align-items: center;
-    color: white; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    width: 36px; height: 36px; display: flex; justify-content: center; align-items: center;
+    font-size: 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.5);
 }
 .custom-marker.discovered { background: var(--success); }
 .scanner-buttons { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
