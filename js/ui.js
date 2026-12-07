@@ -1,4 +1,5 @@
-function initUI() {
+function initUI(document.getElementById('switch-cam-btn').addEventListener('click', switchCamera);
+document.getElementById('stop-cam-btn').addEventListener('click', stopCamera);) {
     document.getElementById('menu-btn').addEventListener('click', () => {
         document.getElementById('side-menu').classList.remove('hidden');
         playSound('click');
