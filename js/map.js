@@ -2,6 +2,13 @@ let map = null;
 const locationMarkers = {};
 
 function initMap() {
+    // Verificar que el contenedor es visible
+    const mapDiv = document.getElementById('map');
+    if (!mapDiv || mapDiv.classList.contains('hidden')) {
+        console.error('El contenedor del mapa está oculto');
+        return;
+    }
+
     map = L.map('map', { zoomControl: false }).setView([20.6097, -105.2345], 15);
     
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -23,6 +30,9 @@ function initMap() {
         locationMarkers[loc.id] = marker;
     });
 
-    setTimeout(() => map.invalidateSize(), 200);
-    window.dispatchEvent(new Event('map:ready'));
+    // Forzar redibujado del mapa
+    setTimeout(() => {
+        map.invalidateSize();
+        console.log('Mapa inicializado correctamente');
+    }, 300);
 }
