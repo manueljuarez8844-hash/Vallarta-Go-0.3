@@ -135,3 +135,5 @@ body, html { height: 100%; width: 100%; overflow: hidden; background: var(--dark
     color: white; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.5);
 }
 .custom-marker.discovered { background: var(--success); }
+.scanner-buttons { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.primary-btn.small { width: auto; padding: 10px 16px; font-size: 14px; }
