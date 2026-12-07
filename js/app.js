@@ -22,6 +22,7 @@ window.addEventListener('error', (e) => {
 });
 
 document.addEventListener('DOMContentLoaded', async () => {
+    // Verificar que los módulos se cargaron
     if (typeof LOCATIONS === 'undefined') return showSplashError('No se cargó data.js');
     if (typeof initMap !== 'function') return showSplashError('No se cargó map.js');
 
@@ -31,18 +32,22 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
         initGame();
+        
+        // 🔑 CAMBIO CLAVE: Hacer visible el mapa ANTES de inicializarlo
+        hideSplashAndRevealUI();
+        
+        // Esperar un momento para que el navegador renderice el div
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
         initMap();
         initGeolocation();
         initUI();
         initSounds();
         await loadModel();
+        
+        clearTimeout(watchdog);
     } catch (err) {
         clearTimeout(watchdog);
         showSplashError(err.message);
     }
-
-    window.addEventListener('map:ready', () => {
-        clearTimeout(watchdog);
-        hideSplashAndRevealUI();
-    });
 });
