@@ -3,19 +3,21 @@ const TM_MODEL_URL = "https://teachablemachine.withgoogle.com/models/QaJO-1FtW/"
 let model = null;
 let video = null;
 let stream = null;
-let facing = "environment"; // 'environment' = trasera, 'user' = frontal
+let facing = "environment";
 let isScanning = false;
 let consecutiveMatches = 0;
 const REQUIRED_MATCHES = 5;
 const CONFIDENCE_THRESHOLD = 0.90;
 let selectedLocation = null;
+let loopRunning = false;
 
 async function loadModel() {
     try {
         model = await tmImage.load(TM_MODEL_URL + "model.json", TM_MODEL_URL + "metadata.json");
-        console.log("Modelo IA cargado");
+        console.log("✅ Modelo IA cargado");
+        console.log("Clases del modelo:", model.getClassLabels());
     } catch (e) {
-        console.error("Error cargando modelo:", e);
+        console.error("❌ Error cargando modelo:", e);
     }
 }
 
@@ -46,16 +48,33 @@ async function startCamera() {
 
     try {
         stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: facing },
+            video: { facingMode: facing, width: { ideal: 640 }, height: { ideal: 480 } },
             audio: false
         });
         video.srcObject = stream;
         await video.play();
+        
+        console.log("📷 Cámara iniciada, esperando que el video esté listo...");
+        
+        // Esperar a que el video tenga datos reales
+        await new Promise((resolve) => {
+            const checkReady = () => {
+                if (video.readyState >= 2) {
+                    console.log("✅ Video listo para analizar");
+                    resolve();
+                } else {
+                    setTimeout(checkReady, 100);
+                }
+            };
+            checkReady();
+        });
+
         isScanning = true;
+        loopRunning = false;
         document.getElementById('scanner-feedback').textContent = `Apunta la cámara trasera al ${selectedLocation.name}`;
         loop();
     } catch (err) {
-        console.error("Error cámara:", err);
+        console.error("❌ Error cámara:", err);
         document.getElementById('scanner-feedback').textContent = "No se pudo abrir la cámara. Revisa los permisos.";
     }
 }
@@ -69,6 +88,7 @@ function switchCamera() {
 
 function stopCamera() {
     isScanning = false;
+    loopRunning = false;
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     if (video) { video.srcObject = null; video = null; }
     const c = document.getElementById('webcam-container');
@@ -84,26 +104,49 @@ function stopScanner() {
 }
 
 async function loop() {
-    if (!isScanning || !video || !selectedLocation) return;
+    if (!isScanning || !video || !selectedLocation || loopRunning) return;
+    loopRunning = true;
 
-    const predictions = await model.predict(video);
-    predictions.sort((a, b) => b.probability - a.probability);
-    const top = predictions[0];
-    const conf = Math.round(top.probability * 100);
+    try {
+        // Verificar que el video tenga datos
+        if (video.readyState < 2) {
+            console.log("⏳ Video aún no listo, esperando...");
+            loopRunning = false;
+            requestAnimationFrame(loop);
+            return;
+        }
 
-    document.getElementById('confidence-fill').style.width = conf + '%';
-    document.getElementById('confidence-text').textContent = `Confianza: ${conf}%`;
+        const predictions = await model.predict(video);
+        
+        // DEBUG: Mostrar todas las predicciones en consola
+        console.log("🔍 Predicciones:", predictions.map(p => `${p.className}: ${Math.round(p.probability * 100)}%`));
+        
+        predictions.sort((a, b) => b.probability - a.probability);
+        const top = predictions[0];
+        const conf = Math.round(top.probability * 100);
 
-    if (top.className === selectedLocation.tmClassName && top.probability >= CONFIDENCE_THRESHOLD) {
-        consecutiveMatches++;
-        document.getElementById('scanner-feedback').textContent = `¡Detectando! Mantén la cámara estable...`;
-        document.getElementById('scanner-feedback').style.color = "var(--success)";
-        if (consecutiveMatches >= REQUIRED_MATCHES) unlockLocation(selectedLocation);
-    } else {
-        consecutiveMatches = 0;
-        document.getElementById('scanner-feedback').textContent = `Escaneando... Apunta al ${selectedLocation.name}`;
-        document.getElementById('scanner-feedback').style.color = "var(--secondary)";
+        document.getElementById('confidence-fill').style.width = conf + '%';
+        document.getElementById('confidence-text').textContent = `Confianza: ${conf}%`;
+
+        // Mostrar qué está detectando (para debug)
+        console.log(`🎯 Top: ${top.className} (${conf}%) | Buscando: ${selectedLocation.tmClassName}`);
+
+        if (top.className === selectedLocation.tmClassName && top.probability >= CONFIDENCE_THRESHOLD) {
+            consecutiveMatches++;
+            console.log(`✅ Match consecutivo: ${consecutiveMatches}/${REQUIRED_MATCHES}`);
+            document.getElementById('scanner-feedback').textContent = `¡Detectando! Mantén la cámara estable...`;
+            document.getElementById('scanner-feedback').style.color = "var(--success)";
+            if (consecutiveMatches >= REQUIRED_MATCHES) unlockLocation(selectedLocation);
+        } else {
+            consecutiveMatches = 0;
+            document.getElementById('scanner-feedback').textContent = `Escaneando... Apunta al ${selectedLocation.name}`;
+            document.getElementById('scanner-feedback').style.color = "var(--secondary)";
+        }
+    } catch (err) {
+        console.error("❌ Error en loop:", err);
     }
+
+    loopRunning = false;
     requestAnimationFrame(loop);
 }
 
